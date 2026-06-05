@@ -25,6 +25,7 @@ function EmulatorSetConnectionState(connected, isClient) {
         emulatorRows.innerHTML = "";
         emulatorSelect.innerHTML = "";
         emulatorEmpty.textContent = "No variables added.";
+        emulatorAddButton.disabled = true;
         EmulatorShowTable();
         return;
     }
@@ -38,7 +39,9 @@ function EmulatorUpdateVisibility() {
         return;
     }
 
-    emulatorPanel.hidden = !(emulatorEnabled && emulatorConnected);
+    // Show panel as soon as emulator mode is active; controls gate on connection
+    emulatorPanel.hidden = !emulatorEnabled;
+    emulatorAddButton.disabled = !emulatorConnected;
 }
 
 function EmulatorRequestVars() {
