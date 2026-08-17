@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use spin_sleep::sleep;
 
-use crate::app::App;
+use crate::app::{App, HttpApp, WebViewApp};
 use crate::cli::CliWrapper;
 use crate::simconfig::Config;
 use crate::update::Updater;
@@ -48,7 +48,13 @@ impl Program {
         cli.apply_config_overrides(&mut config);
 
         let updater = Updater::new();
-        let app_interface = App::setup(format!("YourControls v{}", updater.get_version()));
+        let app_interface: Box<dyn App> = match cli.http_gui_address() {
+            Some(addr) => Box::new(HttpApp::setup(addr)),
+            None => Box::new(WebViewApp::setup(format!(
+                "YourControls v{}",
+                updater.get_version()
+            ))),
+        };
 
         Self {
             state: ProgramState::default(),
